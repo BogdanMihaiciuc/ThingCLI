@@ -138,10 +138,10 @@ Builds a thingworx extension package from the typescript project, then imports i
 ## `push`
 Usage:
 ```bash
-npx twc push [--merged|--separate] [--debug] [--trace] [--remove] [--retain-version] [--extensions] [--data] [--projects]
+npx twc push [--xml|--json] [--merged|--separate] [--debug] [--trace] [--remove] [--retain-version] [--extensions] [--data] [--projects]
 ```
 
-Builds a thingworx extension package from the typescript project, then imports it on the server defined in either the environment or package.json, while uploading any XML projects as regular editable entities.
+Builds a thingworx extension package from the typescript project, then imports it on the server defined in either the environment or package.json, while uploading source-control projects as editable entities. XML remains the default. Use `--json` with `copyEntities: true` to push only JSON entities from those projects. TypeScript extensions are unchanged.
 Arguments:
  - `--extensions`: If specified, any `.zip` files in the local `extensions` folder will also be uploaded.
  - `--data`: If specified, any data files declared in the project's `twconfig.json` (`data` array) will be uploaded to the server via the DataImporter endpoint.
@@ -151,12 +151,13 @@ XML project folders support a `projects` array in their `twconfig.json` to map a
 ## `pull`
 Usage:
 ```bash
-npx twc pull --xml [--data] [--projects]
+npx twc pull (--xml|--json) [--data] [--projects]
 ```
 
-Pulls XML entities from the thingworx server for all local XML projects. If the `--projects` argument is specified, any projects included must also exist locally.
+Pulls editable entities from the ThingWorx server. Choose exactly one format. If the `--projects` argument is specified, any projects included must also exist locally.
 Arguments:
- - `--xml`: Required. Pulls entity XML from the server using source control export.
+ - `--xml`: Uses the existing XML source control export.
+ - `--json`: Requires a server supporting `exportFormat` and `importFormat` (ThingWorx 10.2.1). Pulling leaves existing XML files in place. Use `push --json` to send the JSON files back.
  - `--data`: If specified, any data files declared in the project's `twconfig.json` (`data` array) will be downloaded from the server via the DataExporter endpoint and written to their configured local paths.
 
 ## `pull-runtime-data`

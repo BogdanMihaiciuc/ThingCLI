@@ -8,15 +8,14 @@ import AdmZip from 'adm-zip';
 const [path, bin, command, ...args] = process.argv;
 
 /**
- * Pulls xml files from thingworx into the target folders
+ * Pulls entity files from thingworx into the target folders
  */
 export async function pull(): Promise<void> {
     // Load the twconfig file which contains compilation options.
     const twConfig = require(`${process.cwd()}/twconfig.json`) as TWConfig;
 
-    // This command requires that the --xml argument be specified
-    if (!args.includes('--xml')) {
-        throw new Error('Unable to pull entities because a format has not been specified.');
+    if (args.includes('--xml') === args.includes('--json')) {
+        throw new Error('Specify exactly one of --xml or --json.');
     }
 
     const projects = TWProjectUtilities.projectsWithArguments(args);
@@ -51,7 +50,7 @@ export async function pull(): Promise<void> {
 
 /**
  * Exports a given ThingWorx project into a local folder
- * @param path Path to where the exported XMLs are emitted
+ * @param path Path to where the exported entities are emitted
  * @param projectName Name of the ThingWorx project to export
  */
 async function pullProjectToFolder(path: string, projectName: string) {
@@ -62,14 +61,20 @@ async function pullProjectToFolder(path: string, projectName: string) {
     const repositoryPath = process.env.THINGWORX_REPO_PATH ?? '/';
 
     // step 1: ask twx to do a source control export, and get the link to the zip file
-    const fileUrl = await TWClient.sourceControlExport(projectName, repositoryName, repositoryPath, projectName);
+    const fileUrl = await TWClient.sourceControlExport(projectName, repositoryName, repositoryPath, projectName, args.includes('--json') ? 'json' : 'xml');
     // step 2: download the file from thingworx
     if (!FS.existsSync("temp")) {
         FS.mkdirSync("temp");
     }
     await TWClient.downloadFile(fileUrl, `temp/${projectName}.zip`);
     // step 3: Unzip the file into the target folder
-    var zip = new AdmZip(`temp/${projectName}.zip`);
+    const zip = new AdmZip(`temp/${projectName}.zip`);
+    // Older servers can ignore exportFormat and return XML. Never overwrite local XML in JSON mode.
+    if (args.includes('--json') && zip.getEntries().some(entry => /\.xml$/i.test(entry.entryName))) {
+        FS.unlinkSync(`temp/${projectName}.zip`);
+        await TWClient.deleteRemoteDirectory(repositoryName, `${repositoryPath}/${projectName}`);
+        throw new Error('Received XML for a JSON export. Check server support for exportFormat.');
+    }
     // The Zip file will contain a subfolder with the project name
     zip.extractAllTo('temp', true);
     // Move the contents of that folder into the project path

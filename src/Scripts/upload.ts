@@ -171,7 +171,7 @@ async function uploadSourceControlledZip(path: string, zipName: string, projectN
     // step 2: extract the uploaded file into a folder on the twx repository
     await TWClient.unzipAndExtractRemote(repositoryName, `${repositoryPath}/${zipName}`, `${repositoryPath}/${projectName}`);
     // step 3: ask ThingWorx to import the entities in the folder using source control import
-    await TWClient.sourceControlImport(repositoryName, `${repositoryPath}/${projectName}`, projectName);
+    await TWClient.sourceControlImport(repositoryName, `${repositoryPath}/${projectName}`, projectName, args.includes('--json') ? 'json' : 'xml');
     // step 4: cleanup
     await TWClient.deleteRemoteDirectory(repositoryName, `${repositoryPath}/${projectName}`);
     
