@@ -142,6 +142,8 @@ npx twc push [--xml|--json] [--merged|--separate] [--debug] [--trace] [--remove]
 ```
 
 Builds a thingworx extension package from the typescript project, then imports it on the server defined in either the environment or package.json, while uploading source-control projects as editable entities. XML remains the default. Use `--json` with `copyEntities: true` to push only JSON entities from those projects. TypeScript extensions are unchanged.
+
+On Windows, ThingWorx 10.2.1 can keep JSON files open after a successful import. If cleanup fails, the CLI warns with the staging folder path. Remove that folder once the server releases the files. Each JSON push uses a fresh folder.
 Arguments:
  - `--extensions`: If specified, any `.zip` files in the local `extensions` folder will also be uploaded.
  - `--data`: If specified, any data files declared in the project's `twconfig.json` (`data` array) will be uploaded to the server via the DataImporter endpoint.

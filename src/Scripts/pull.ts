@@ -75,10 +75,11 @@ async function pullProjectToFolder(path: string, projectName: string) {
         await TWClient.deleteRemoteDirectory(repositoryName, `${repositoryPath}/${projectName}`);
         throw new Error('Received XML for a JSON export. Check server support for exportFormat.');
     }
-    // The Zip file will contain a subfolder with the project name
+    // CreateZipArchive can include the repository path ahead of the project folder.
+    const prefix = Path.posix.join('/', repositoryPath, projectName).slice(1);
+    const nested = args.includes('--json') && zip.getEntries().some(entry => entry.entryName.startsWith(prefix + '/'));
     zip.extractAllTo('temp', true);
-    // Move the contents of that folder into the project path
-    FS.cpSync(`temp/${projectName}`, path, { recursive: true, });
+    FS.cpSync(Path.join('temp', nested ? prefix : projectName), path, { recursive: true });
     // step 4: cleanup
     FS.rmSync("temp", { recursive: true, force: true })
     await TWClient.deleteRemoteDirectory(repositoryName, `${repositoryPath}/${projectName}`);
