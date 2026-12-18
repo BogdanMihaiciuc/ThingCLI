@@ -237,7 +237,7 @@ ${SharedArgumentRetainVersion}
 and uploads any XML projects as regular editable entities.
 
 Usage:
-twc push [--merged] [--separate] [--debug] [--trace] [--extensions] [--remove]
+twc push [--xml|--json] [--merged] [--separate] [--debug] [--trace] [--extensions] [--remove]
          [--retain-version] [--projects]
 
 Increases the patch version of the project by 1 and compiles the project files
@@ -249,8 +249,8 @@ This command will then upload the archive in the zip folder to the Thingworx
 server configured in either the .env file or the twconfig.json file (with .env
 having priority).
 
-If there are any XML projects in the repository, all XML files in those projects
-will be imported as regular editable entities that can be edited in composer.
+Editable entities use XML by default (--xml). Use --json to import JSON files
+on a server supporting importFormat. TypeScript extensions are unchanged.
 
 This is meant to combine with the \x1b[1mpull\x1b[0m command to make it possible to
 include unsupported entity kinds by editing them using composer.
@@ -366,7 +366,7 @@ The following arguments can be specified for this command:
 \x1b[1mpullt\x1b[0m - pulls XML entities from the server for XML projects.
 
 Usage:
-twc pull --xml [--projects]
+twc pull (--xml|--json) [--data] [--projects]
 
 Pulls all entities in all XML-only projects from the server specified in either
 the .env file or twconfig.json. These are the entities in the projects having
@@ -378,10 +378,8 @@ the server - any local entities that have been deleted on the server will not
 be removed.
 
 The following arguments can be specified for this command:
- • \x1b[1mxml\x1b[0m              At least one format argument must be specified.
-                    Specifies that the entities should be pulled in XML format.
-                    No other formats are currently supported, so this argument
-                    is required.
+ • \x1b[1mxml\x1b[0m              Export XML entities. Choose exactly one format.
+ • --json           Export JSON entities on servers supporting exportFormat.
 
 ${SharedArgumentProjects}
 `);

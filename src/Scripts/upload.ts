@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import * as FS from 'fs';
 import * as Path from 'path';
 import readline from 'readline';
@@ -168,12 +169,21 @@ async function uploadSourceControlledZip(path: string, zipName: string, projectN
 
     // step 1: upload the file to Thingworx
     await TWClient.uploadFile(path, zipName, repositoryName, repositoryPath);
-    // step 2: extract the uploaded file into a folder on the twx repository
-    await TWClient.unzipAndExtractRemote(repositoryName, `${repositoryPath}/${zipName}`, `${repositoryPath}/${projectName}`);
-    // step 3: ask ThingWorx to import the entities in the folder using source control import
-    await TWClient.sourceControlImport(repositoryName, `${repositoryPath}/${projectName}`, projectName);
-    // step 4: cleanup
-    await TWClient.deleteRemoteDirectory(repositoryName, `${repositoryPath}/${projectName}`);
+    // ThingWorx 10.2.1 can keep imported JSON files open on Windows. Never reuse
+    // that staging folder for another import or a subsequent pull.
+    const json = args.includes('--json');
+    const folder = json ? `twc-${randomUUID()}` : projectName;
+    const target = `${repositoryPath}/${folder}`;
+    await TWClient.unzipAndExtractRemote(repositoryName, `${repositoryPath}/${zipName}`, target);
+    await TWClient.sourceControlImport(repositoryName, target, projectName, json ? 'json' : 'xml');
+
+    try {
+        await TWClient.deleteRemoteDirectory(repositoryName, target);
+    }
+    catch (error) {
+        if (!json) throw error;
+        console.warn(`\nImported ${projectName}, but could not remove ${repositoryName}:${target}. ${error}`);
+    }
     
     readline.clearLine(process.stdout, -1);
 

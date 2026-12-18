@@ -419,7 +419,7 @@ export class TWClient {
      * @returns                 A promise that resolves with the server response when
      *                          the operation finishes.
      */
-    static async sourceControlImport(fileRepository: string, path: string, projectName?: string): Promise<TWClientResponse> {
+    static async sourceControlImport(fileRepository: string, path: string, projectName?: string, format: 'xml' | 'json' = 'xml'): Promise<TWClientResponse> {
         const url = `Resources/SourceControlFunctions/Services/ImportSourceControlledEntities`;
 
         try {
@@ -435,6 +435,7 @@ export class TWClient {
                     overwritePropertyValues: true,
                     useDefaultDataProvider: false,
                     withSubsystems: false,
+                    ...(format === 'json' && { importFormat: format }),
                 },
             });
             if (response.statusCode != 200) {
@@ -577,7 +578,7 @@ export class TWClient {
      * @returns                 A promise that resolves with the URL where the zip containing the exports is found
      *                          when the operation completes.
      */
-    static async sourceControlExport(project: string, fileRepository: string, path: string, name: string): Promise<string> {
+    static async sourceControlExport(project: string, fileRepository: string, path: string, name: string, format: 'xml' | 'json' = 'xml'): Promise<string> {
         const { thingworxServer: host } = this._connectionDetails;
 
         try {
@@ -593,6 +594,7 @@ export class TWClient {
                     path: path,
                     name: name,
                     exportMatchingModelTags: true,
+                    ...(format === 'json' && { exportFormat: format }),
                     includeDependents: false,
                 },
             });
