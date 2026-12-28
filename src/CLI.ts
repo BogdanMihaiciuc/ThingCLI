@@ -57,6 +57,9 @@ async function main() {
         case Commands.deploy:
         case Commands.push:
             const isPushCommand = command == Commands.push;
+            if (isPushCommand && args.includes('--json') && args.includes('--xml')) {
+                throw new Error('Specify only one of --xml or --json.');
+            }
 
             if (!args.includes('--retainVersion') && !args.includes('--retain-version')) {
                 await incrementVersion();
@@ -146,7 +149,7 @@ Available commands:
  * \x1b[1mdeploy\x1b[0m [--merged] [--separate] [--debug] [--trace] [--extensions] [--remove] [--retain-version] [--projects]
    Uploads the extension then runs deployment scripts
 
- * \x1b[1mpush\x1b[0m [--merged] [--separate] [--debug] [--trace] [--extensions] [--remove] [--retain-version] [--data] [--projects]
+ * \x1b[1mpush\x1b[0m [--xml|--json] [--merged] [--separate] [--debug] [--trace] [--extensions] [--remove] [--retain-version] [--data] [--projects]
    Builds and uploads the thingworx extension for typescript projects and uploads xml projects as editable entities. Use --data to also import data files.
 
  * \x1b[1mremove\x1b[0m [--merged] [--separate]
@@ -161,8 +164,8 @@ Available commands:
  * \x1b[1madd-project\x1b[0m [--ui]
    Adds a new project to the repository
 
- * \x1b[1mpull\x1b[0m --xml [--data] [--projects]
-   Pulls xml projects from the thingworx server. Use --data to also export data files. 
+ * \x1b[1mpull\x1b[0m (--xml|--json) [--data] [--projects]
+   Pulls XML or JSON entities from the thingworx server. Use --data to also export data files.
 
  * \x1b[1mpull-runtime-data\x1b[0m [--projects]
    Exports runtime data files (the \`runtimeData\` array in each project's twconfig.json) from ThingWorx.

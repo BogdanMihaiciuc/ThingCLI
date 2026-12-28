@@ -311,16 +311,22 @@ export async function build(push: boolean = false): Promise<DeploymentEndpoint[]
             FS.writeFileSync(`${outPath}/metadata.xml`, outXML);
         }
 
-        // If entity copying is enabled, look for XML files in the project path and copy them to the build directory
+        // Only source-control projects use JSON. TypeScript extensions still use XML.
+        const json = push && project.kind == TWProjectKind.XML && args.includes('--json');
+        if (json && !twConfig.copyEntities) {
+            throw new Error('JSON push requires copyEntities in twconfig.json.');
+        }
         if (twConfig.copyEntities) {
+            const source = Path.join(project.path, 'src');
+            let copied = 0;
             process.stdout.write(`\x1b[2m❯\x1b[0m Copying ${project.name || 'project'} entities`);
 
             /**
-             * Finds and copies any XML files in the specified directory to the project's
+             * Finds and copies entity files in the specified directory to the project's
              * build directory. Recursively looks into any subdirectories.
-             * @param path      The path in which to start looking for XML files.
+             * @param path      The path in which to start looking for entities.
              */
-            function copyXMLFilesInDirectory(path: string): void {
+            function copyEntities(path: string): void {
                 // Get all files in the directory
                 const files = FS.readdirSync(path);
 
@@ -328,19 +334,23 @@ export async function build(push: boolean = false): Promise<DeploymentEndpoint[]
                     const filePath = Path.join(path, file);
                     // Recursively look into subdirectories
                     if (FS.statSync(filePath).isDirectory()) {
-                        copyXMLFilesInDirectory(filePath);
+                        copyEntities(filePath);
                         continue;
                     }
 
-                    // If the file is an xml, copy it to the build directory
-                    if (file.toLowerCase().endsWith('.xml')) {
-                        FS.cpSync(filePath, `${outPath}/Entities/${file}`);
+                    if (file.toLowerCase().endsWith(json ? '.json' : '.xml')) {
+                        // Preserve the server's JSON directories, including entities with identical names.
+                        const target = json ? Path.relative(source, filePath) : file;
+                        FS.cpSync(filePath, Path.join(outPath, 'Entities', target));
+                        copied++;
                     }
                 }
             }
 
-            // Copy any XML files to the build directory
-            copyXMLFilesInDirectory(Path.join(project.path, 'src'));
+            copyEntities(source);
+            if (json && !copied) {
+                throw new Error(`No JSON entities found in ${source}. Run twc pull --json first.`);
+            }
             readline.clearLine(process.stdout, -1);
             process.stdout.write(`\r\x1b[1;32m✔\x1b[0m Copied ${project.name || 'project'} entities  \n`);
         }
