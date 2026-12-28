@@ -1,6 +1,6 @@
 {
     "name": "bm-thing-cli",
-    "version": "2.5.1",
+    "version": "2.5.2",
     "description": "Command line tools for the Thingworx VSCode Project",
     "types": "dist/index.d.ts",
     "exports": {
@@ -38,7 +38,7 @@
     },
     "dependencies": {
         "adm-zip": "0.6.1",
-        "bm-thing-transformer": "2.2.1",
+        "bm-thing-transformer": "2.2.2",
         "dotenv": "^16.0.0",
         "enquirer": "^2.3.6",
         "typescript": "5.4.5",
